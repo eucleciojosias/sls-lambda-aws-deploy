@@ -19,21 +19,27 @@ enable_debug
 
 STAGE=${STAGE:-$BITBUCKET_BRANCH}
 
-# REQUIRED PARAMETERS
+# Required parameters
 FUNCTION_PATH=${FUNCTION_PATH:?'FUNCTION_PATH environment variable missing.'}
+HANDLER=${HANDLER:?'HANDLER environment variable missing.'}
 
-# EXECUTION
-cd "$FUNCTION_PATH"
 
+# ===============================
 echo "Building dotnet project..."
+cd "$FUNCTION_PATH"
 
 aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
   --domain acme --domain-owner "$AWS_ACCOUNT_ID" --region "$AWS_REGION"
 
-dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
+functionName=$(echo ${HANDLER%::*})
+functionName=$(echo ${functionName#*::} | sed 's/\.//g')
+serviceName="${BITBUCKET_REPO_SLUG}-${STAGE}-${functionName}"
+cat /serverless.yaml | sed "s/{SERVICE_NAME}/$serviceName/g" > ./serverless.yaml
 
+dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
 bash -c " \
   serverless deploy  \
   --verbose          \
+  --param handler=$HANDLER \
   --stage $STAGE
 "

@@ -1,0 +1,16 @@
+frameworkVersion: '3'
+service: {SERVICE_NAME}
+
+provider:
+  name: aws
+  runtime: dotnet6
+  region: ${env:AWS_REGION}
+
+package:
+  individually: true
+
+functions:
+  handler_function:
+    handler: ${param:handler}
+    package:
+      artifact: bin/Release/net7.0/lambda.zip

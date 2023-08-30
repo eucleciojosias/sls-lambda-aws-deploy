@@ -10,6 +10,7 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 - pipe: acmesports/acme-lambda-deploy:dotnet
   variables:
     FUNCTION_PATH: '<string>' # Required.
+    HANDLER: '<string>' # Required.
     # AWS_ACCOUNT_ID: '<string>' # Optional if already defined in the context.
     # AWS_ACCESS_KEY_ID: '<string>' # Optional if already defined in the context.
     # AWS_SECRET_ACCESS_KEY: '<string>' # Optional if already defined in the context.
@@ -21,11 +22,12 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 
 | Variable                   | Usage                                                                         |
 |----------------------------|-------------------------------------------------------------------------------|
+| FUNCTION_PATH (*)          | The directory path of the Lambda function.                                    |
+| HANDLER (*)                | Serverless handler; the function lambda must execute.                         |
 | AWS_ACCOUNT_ID (**)        | AWS account id.                                                               |
 | AWS_ACCESS_KEY_ID (**)     | AWS access key id.                                                            |
 | AWS_SECRET_ACCESS_KEY (**) | AWS secret key.                                                               |
 | AWS_DEFAULT_REGION (**)    | AWS region.                                                                   |
-| FUNCTION_PATH (*)          | The directory path of the Lambda function.                                    |
 | DEBUG                      | Turn on extra debug information. Default: `false`.                            |
 
 > _(*) = required variable. This variable needs to be specified always when using the pipe._

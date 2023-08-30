@@ -11,8 +11,9 @@ RUN unzip awscliv2.zip
 RUN ./aws/install
 RUN rm -rf awscliv2.zip
 
-WORKDIR /app
+WORKDIR /
 
 COPY ./*.sh /
+COPY ./serverless.yaml /
 
 ENTRYPOINT ["/entrypoint.sh"]

@@ -1,0 +1,27 @@
+# Acme Serverless Lambda Deploy
+
+Pipe to deploy AWS Lamda functions using the Serverless framework.
+
+## YAML Definition
+
+Add the following snippet to the script section of your `bitbucket-pipelines.yml` file:
+
+```yaml
+- pipe: acmesports/acme-lambda-deploy:main
+  variables:
+    FUNCTION_PATH: '<string>' # Required.
+    # DEBUG: "<boolean>" # Optional. Default: `false`
+```
+
+## Variables
+
+| Variable                   | Usage                                                                         |
+|----------------------------|-------------------------------------------------------------------------------|
+| FUNCTION_PATH (*)          | The directory path of the Lambda function.                                    |
+| DEBUG                      | Turn on extra debug information. Default: `false`.                            |
+
+> _(*) = required variable. This variable needs to be specified always when using the pipe._
+
+> _(**) = required variable. If this variable is configured as a repository, account or environment variable, it doesn't need to be declared in the pipe as it will be taken from the context. It can still be overridden when using the pipe._
+
+---

@@ -7,7 +7,7 @@ Pipe to deploy AWS Lamda functions using the Serverless framework.
 Add the following snippet to the script section of your `bitbucket-pipelines.yml` file:
 
 ```yaml
-- pipe: acmesports/acme-lambda-deploy:main
+- pipe: acmesports/acme-lambda-deploy:dotnet
   variables:
     FUNCTION_PATH: '<string>' # Required.
     # AWS_ACCOUNT_ID: '<string>' # Optional if already defined in the context.

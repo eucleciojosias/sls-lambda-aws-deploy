@@ -1,0 +1,15 @@
+service: CognitoAuth
+
+provider:
+  name: aws
+  runtime: dotnet6
+  region: us-east-1
+
+package:
+  individually: true
+
+functions:
+  hello:
+    handler: CsharpHandlers::Acme.Cognito.Fan.Migration.Lambda.Function::Task
+    package:
+      artifact: bin/Release/net7.0/lamda.zip

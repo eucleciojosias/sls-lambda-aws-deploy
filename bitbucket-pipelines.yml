@@ -1,0 +1,26 @@
+image:
+  name: atlassian/default-image:4
+
+pipelines:
+  branches:
+    main:
+    - step:
+        name: Build and Push
+        condition:
+          changesets:
+            includePaths:
+              - ".dockerignore"
+              - "Dockerfile"
+              - "serverless.sh"
+        script:
+        - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+        - IMAGE_TAG=latest
+        - |
+          docker build --build-arg HELM_REPO=$HELM_REPO \
+            --build-arg HELM_REPO_URL=$HELM_REPO_URL \
+            -t "$IMAGE_NAME:$IMAGE_TAG" .
+
+        - pipe: atlassian/aws-ecr-push-image:2.1.0
+          variables:
+            IMAGE_NAME: $IMAGE_NAME
+            TAGS: '$IMAGE_TAG'

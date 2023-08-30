@@ -1,0 +1,5 @@
+README.md
+.gitignore
+bitbucket-pipelines.yaml
+dist/
+pipe.yaml

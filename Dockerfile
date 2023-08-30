@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:7.0
 
 RUN apt update -y
-RUN apt install nodejs npm unzip -y
+RUN apt install nodejs npm zip unzip -y
 RUN npm install -g serverless
 RUN dotnet tool install -g Amazon.Lambda.Tools
 ENV PATH="${PATH}:~/.dotnet/tools"

@@ -31,8 +31,6 @@ if [[ "$LANGUAGE" == "dotnet" ]]; then
 
   aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
     --domain acme --domain-owner "$AWS_ACCOUNT_ID" --region "$AWS_REGION"
-  aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
-    --domain acme --domain-owner 123456789012 --region us-east-1
 
   dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
   ls -l bin/Release/net7.0/

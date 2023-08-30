@@ -10,6 +10,7 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 - pipe: acmesports/acme-lambda-deploy:main
   variables:
     FUNCTION_PATH: '<string>' # Required.
+    LANGUAGE: '<enum>' # Required.
     # DEBUG: "<boolean>" # Optional. Default: `false`
 ```
 
@@ -18,6 +19,7 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 | Variable                   | Usage                                                                         |
 |----------------------------|-------------------------------------------------------------------------------|
 | FUNCTION_PATH (*)          | The directory path of the Lambda function.                                    |
+| LANGUAGE (*)               | The language of the project. Supported: `dotnet`.                             |
 | DEBUG                      | Turn on extra debug information. Default: `false`.                            |
 
 > _(*) = required variable. This variable needs to be specified always when using the pipe._

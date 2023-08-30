@@ -11,7 +11,7 @@ pipelines:
             includePaths:
               - ".dockerignore"
               - "Dockerfile"
-              - "serverless.sh"
+              - "*.sh"
         script:
         - IMAGE_NAME=$BITBUCKET_REPO_SLUG
         - IMAGE_TAG=latest

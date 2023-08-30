@@ -13,7 +13,7 @@ RUN rm -rf awscliv2.zip
 
 WORKDIR /app
 
-COPY ./serverless.sh /
+COPY ./*.sh /
 COPY ./serverless.yaml /
 
 ENTRYPOINT ["/serverless.sh"]

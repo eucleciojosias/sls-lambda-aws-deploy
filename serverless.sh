@@ -17,18 +17,24 @@ enable_debug() {
 }
 enable_debug
 
+STAGE=${STAGE:-$BITBUCKET_BRANCH}
+
 # REQUIRED PARAMETERS
 FUNCTION_PATH=${FUNCTION_PATH:?'FUNCTION_PATH environment variable missing.'}
+LANGUAGE=${LANGUAGE:?'LANGUAGE environment variable missing.'}
 
 # EXECUTION
-aws codeartifact login --tool dotnet --repository acme-nextgen-nuget --domain acme --domain-owner "$AWS_ACCOUNT_ID" --region "$AWS_DEFAULT_REGION"
-
 cd "$FUNCTION_PATH"
-dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
-ls -l bin/Release/net7.0/
+
+if [[ "$LANGUAGE" == "dotnet" ]]; then
+  ./build-dotnet.sh
+else
+  echo "$LANGUAGE is not supported."
+  exit 1
+fi
 
 bash -c " \
   serverless deploy  \
   --verbose          \
-  --stage deployment
+  --stage $STAGE
 "

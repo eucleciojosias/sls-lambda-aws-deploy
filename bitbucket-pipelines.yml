@@ -3,7 +3,7 @@ image:
 
 pipelines:
   branches:
-    main:
+    dotnet:
     - step:
         name: Build and Push
         condition:
@@ -14,7 +14,7 @@ pipelines:
               - "*.sh"
         script:
         - IMAGE_NAME=$BITBUCKET_REPO_SLUG
-        - IMAGE_TAG=latest
+        - IMAGE_TAG=dotnet
         - |
           docker build --build-arg HELM_REPO=$HELM_REPO \
             --build-arg HELM_REPO_URL=$HELM_REPO_URL \

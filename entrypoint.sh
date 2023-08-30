@@ -21,23 +21,17 @@ STAGE=${STAGE:-$BITBUCKET_BRANCH}
 
 # REQUIRED PARAMETERS
 FUNCTION_PATH=${FUNCTION_PATH:?'FUNCTION_PATH environment variable missing.'}
-LANGUAGE=${LANGUAGE:?'LANGUAGE environment variable missing.'}
 
 # EXECUTION
 cd "$FUNCTION_PATH"
 
-if [[ "$LANGUAGE" == "dotnet" ]]; then
-  echo "Building dotnet project..."
+echo "Building dotnet project..."
 
-  aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
-    --domain acme --domain-owner "$AWS_ACCOUNT_ID" --region "$AWS_REGION"
+aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
+  --domain acme --domain-owner "$AWS_ACCOUNT_ID" --region "$AWS_REGION"
 
-  dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
-  ls -l bin/Release/net7.0/
-else
-  echo "$LANGUAGE is not supported."
-  exit 1
-fi
+dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
+ls -l bin/Release/net7.0/
 
 bash -c " \
   serverless deploy  \

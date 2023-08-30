@@ -15,4 +15,4 @@ WORKDIR /app
 
 COPY ./*.sh /
 
-ENTRYPOINT ["/serverless.sh"]
+ENTRYPOINT ["/entrypoint.sh"]

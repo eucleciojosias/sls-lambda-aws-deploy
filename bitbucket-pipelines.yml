@@ -24,3 +24,5 @@ pipelines:
           variables:
             IMAGE_NAME: $IMAGE_NAME
             TAGS: '$IMAGE_TAG'
+        caches:
+          - docker

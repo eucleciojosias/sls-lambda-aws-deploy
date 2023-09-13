@@ -1,5 +1,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:7.0
 
+ARG AWS_ACCESS_KEY_ID
+ARG AWS_SECRET_ACCESS_KEY
+
+ENV AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
+ENV AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
+
 RUN apt update -y
 RUN apt install nodejs npm zip unzip -y
 RUN npm install -g serverless

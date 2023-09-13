@@ -33,7 +33,7 @@ aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
 
 functionName=$(echo ${HANDLER%::*})
 functionName=$(echo ${functionName#*::} | sed 's/\.//g')
-serviceName="${BITBUCKET_REPO_SLUG}-${STAGE}-${functionName}"
+serviceName="${BITBUCKET_REPO_SLUG}-${functionName}"
 cat /serverless.yaml | sed "s/{SERVICE_NAME}/$serviceName/g" > ./serverless.yaml
 
 dotnet lambda package --output-package bin/Release/net7.0/lambda.zip

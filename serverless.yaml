@@ -3,7 +3,7 @@ service: {SERVICE_NAME}
 
 provider:
   name: aws
-  runtime: dotnet6
+  runtime: dotnet7
   region: ${env:AWS_REGION}
 
 package:

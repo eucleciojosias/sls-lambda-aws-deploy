@@ -7,7 +7,9 @@ ENV AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
 ENV AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
 
 RUN apt update -y
-RUN apt install nodejs npm zip unzip -y
+RUN curl -sL https://deb.nodesource.com/setup_16.x | bash -
+RUN apt-get install -y nodejs
+RUN apt install npm zip unzip -y
 RUN npm install -g serverless
 RUN dotnet tool install -g Amazon.Lambda.Tools
 ENV PATH="${PATH}:~/.dotnet/tools"

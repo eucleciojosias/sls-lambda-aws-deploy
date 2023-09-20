@@ -25,21 +25,33 @@ HANDLER=${HANDLER:?'HANDLER environment variable missing.'}
 
 
 # ===============================
-echo "Building dotnet project..."
+echo "Building dotnet project on $FUNCTION_PATH"
 cd "$FUNCTION_PATH"
 
 aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
   --domain acme --domain-owner "$AWS_ACCOUNT_ID" --region "$AWS_REGION"
 
+echo "=============================================="
 functionName=$(echo ${HANDLER%::*})
 functionName=$(echo ${functionName#*::} | sed 's/\.//g')
 serviceName="${BITBUCKET_REPO_SLUG}-${functionName}"
 cat /serverless.yaml | sed "s/{SERVICE_NAME}/$serviceName/g" > ./serverless.yaml
 
+echo "Final serverless.yaml:"
+echo "=============================================="
+cat ./serverless.yaml
+echo "=============================================="
+
+echo "=============================================="
 dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
-bash -c " \
+sls_cmd=" \
   serverless deploy  \
   --verbose          \
   --param handler=$HANDLER \
   --stage $STAGE
 "
+# serverless deploy --verbose --param handler=bootstrap::Acme.Cognito.Admin.Migration.Function::FunctionHandler --stage deployment
+
+
+echo "$sls_cmd"
+bash -c "$sls_cmd"

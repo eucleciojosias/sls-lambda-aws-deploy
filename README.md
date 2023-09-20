@@ -9,6 +9,7 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 ```yaml
 - pipe: acmesports/acme-lambda-deploy:dotnet
   variables:
+    SERVICE_ID: '<string>' # Required.
     FUNCTION_PATH: '<string>' # Required.
     HANDLER: '<string>' # Required.
     # AWS_ACCOUNT_ID: '<string>' # Optional if already defined in the context.
@@ -22,6 +23,7 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 
 | Variable                   | Usage                                                                         |
 |----------------------------|-------------------------------------------------------------------------------|
+| SERVICE_ID (*)             | The identifier to the resources on AWS (Lambda, CFStack, S3).                 |
 | FUNCTION_PATH (*)          | The directory path of the Lambda function.                                    |
 | HANDLER (*)                | Serverless handler; the function lambda must execute.                         |
 | AWS_ACCOUNT_ID (**)        | AWS account id.                                                               |
@@ -35,3 +37,20 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 > _(**) = required variable. If this variable is configured as a repository, account or environment variable, it doesn't need to be declared in the pipe as it will be taken from the context. It can still be overridden when using the pipe._
 
 ---
+
+### Pass any environment variable as parameter
+
+The best way to pass dynamic or environment variables to the Lambda function.
+
+Every envvar passed with the prefix `ENV_` will be setted on Lambda function as an environment variable. For example:
+
+```yaml
+- pipe: acmesports/acme-eks-deploy:main
+  variables:
+    ...
+    CHART: acme/nextgen-site-chart
+    ENV_AWS_LAMBDA_HANDLER_LOG_LEVEL: Debug
+    ENV_DB_CONN: 'my:db:conn'
+```
+
+The `AWS_LAMBDA_HANDLER_LOG_LEVEL` and `DB_CONN` are envvar in the lambda function.

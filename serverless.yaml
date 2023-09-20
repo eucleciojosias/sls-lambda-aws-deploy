@@ -3,7 +3,7 @@ service: {SERVICE_NAME}
 
 provider:
   name: aws
-  runtime: dotnet6
+  runtime: provided
   region: ${env:AWS_REGION}
 
 package:
@@ -14,3 +14,4 @@ functions:
     handler: ${param:handler}
     package:
       artifact: bin/Release/net7.0/lambda.zip
+    environment: ${file(env.json)}

@@ -9,7 +9,7 @@ pipelines:
         condition:
           changesets:
             includePaths:
-              - "serverless.yaml"
+              - "serverless.yml"
               - ".dockerignore"
               - "Dockerfile"
               - "entrypoint.sh"

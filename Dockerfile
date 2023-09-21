@@ -26,6 +26,6 @@ RUN rm -rf awscliv2.zip
 WORKDIR /
 
 COPY ./entrypoint.sh /
-COPY ./serverless.yaml /
+COPY ./serverless.yml /
 
 ENTRYPOINT ["/entrypoint.sh"]

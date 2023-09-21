@@ -55,7 +55,7 @@ export AWS_ACCESS_KEY_ID=$aws_wes_access_key_id
 export AWS_SECRET_ACCESS_KEY=$aws_wes_secret_access_key
 
 echo "=============================================="
-cat /serverless.yaml | sed "s/{SERVICE_NAME}/$SERVICE_ID/g" > ./serverless.yaml
+cat /serverless.yml | sed "s/{SERVICE_NAME}/$SERVICE_ID/g" > ./serverless.yaml
 
 build_env_json
 

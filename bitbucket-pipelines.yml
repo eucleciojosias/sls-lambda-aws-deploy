@@ -9,9 +9,10 @@ pipelines:
         condition:
           changesets:
             includePaths:
+              - "serverless.yaml"
               - ".dockerignore"
               - "Dockerfile"
-              - "*.sh"
+              - "entrypoint.sh"
         script:
         - IMAGE_NAME=$BITBUCKET_REPO_SLUG
         - IMAGE_TAG=dotnet

@@ -6,7 +6,7 @@ provider:
   runtime: provided
   region: ${env:AWS_REGION}
   deploymentBucket:
-    name: acme-common-serverless-deployments
+    name: ${env:S3_BUCKET}
     maxPreviousDeploymentArtifacts: 3
 
 package:

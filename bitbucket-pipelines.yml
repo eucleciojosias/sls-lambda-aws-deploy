@@ -1,5 +1,5 @@
 image:
-  name: atlassian/default-image:4
+  name: atlassian/pipelines-awscli:latest
 
 pipelines:
   branches:
@@ -13,8 +13,16 @@ pipelines:
               - ".dockerignore"
               - "Dockerfile"
               - "entrypoint.sh"
+              - "pipe.yml"
+        services:
+          - docker
         script:
-        - IMAGE_NAME=$BITBUCKET_REPO_SLUG
+        - |
+          aws ecr-public get-login-password --region us-east-1 | docker login \
+            --username AWS --password-stdin public.ecr.aws
+          aws ecr-public describe-repositories --repository-names ${BITBUCKET_REPO_SLUG} ||
+            aws ecr-public create-repository --repository-name $BITBUCKET_REPO_SLUG
+        - IMAGE_NAME=public.ecr.aws/example/$BITBUCKET_REPO_SLUG
         - IMAGE_TAG=dotnet
         - |
           docker build --build-arg HELM_REPO=$HELM_REPO \
@@ -24,8 +32,4 @@ pipelines:
             --build-arg AWS_Acme_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID \
             --build-arg AWS_Acme_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY \
             -t "$IMAGE_NAME:$IMAGE_TAG" .
-
-        - pipe: atlassian/aws-ecr-push-image:2.2.0
-          variables:
-            IMAGE_NAME: $IMAGE_NAME
-            TAGS: '$IMAGE_TAG'
+        - docker push "$IMAGE_NAME:$IMAGE_TAG"

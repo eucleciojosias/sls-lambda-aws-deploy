@@ -25,11 +25,6 @@ pipelines:
         - IMAGE_NAME=public.ecr.aws/example/$BITBUCKET_REPO_SLUG
         - IMAGE_TAG=dotnet
         - |
-          docker build --build-arg HELM_REPO=$HELM_REPO \
-            --build-arg HELM_REPO_URL=$HELM_REPO_URL \
-            --build-arg AWS_ACCESS_KEY_ID=$AWS_WES_ACCESS_KEY_ID \
-            --build-arg AWS_SECRET_ACCESS_KEY=$AWS_WES_SECRET_ACCESS_KEY \
-            --build-arg AWS_Acme_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID \
-            --build-arg AWS_Acme_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY \
+          docker build --build-arg S3_BUCKET=$S3_BUCKET \
             -t "$IMAGE_NAME:$IMAGE_TAG" .
         - docker push "$IMAGE_NAME:$IMAGE_TAG"

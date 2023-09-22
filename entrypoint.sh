@@ -43,16 +43,8 @@ HANDLER=${HANDLER:?'HANDLER environment variable missing.'}
 echo "Building dotnet project on $FUNCTION_PATH"
 cd "$FUNCTION_PATH"
 
-aws_wes_access_key_id=$AWS_ACCESS_KEY_ID
-aws_wes_secret_access_key=$AWS_SECRET_ACCESS_KEY
-export AWS_ACCESS_KEY_ID=$AWS_Acme_ACCESS_KEY_ID
-export AWS_SECRET_ACCESS_KEY=$AWS_Acme_SECRET_ACCESS_KEY
-
 aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
   --domain acme --domain-owner "$AWS_ACCOUNT_ID" --region "$AWS_REGION"
-
-export AWS_ACCESS_KEY_ID=$aws_wes_access_key_id
-export AWS_SECRET_ACCESS_KEY=$aws_wes_secret_access_key
 
 echo "=============================================="
 cat /serverless.yml | sed "s/{SERVICE_NAME}/$SERVICE_ID/g" > ./serverless.yaml

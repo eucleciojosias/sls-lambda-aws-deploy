@@ -26,5 +26,7 @@ pipelines:
         - IMAGE_TAG=dotnet
         - |
           docker build --build-arg S3_BUCKET=$S3_BUCKET \
+            --build-arg AWS_WES_ACCESS_KEY_ID=$AWS_WES_ACCESS_KEY_ID \
+            --build-arg AWS_WES_SECRET_ACCESS_KEY=$AWS_WES_SECRET_ACCESS_KEY \
             -t "$IMAGE_NAME:$IMAGE_TAG" .
         - docker push "$IMAGE_NAME:$IMAGE_TAG"

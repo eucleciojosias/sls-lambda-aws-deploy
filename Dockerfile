@@ -11,14 +11,15 @@ ENV AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
 ENV AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
 ENV AWS_WES_ACCESS_KEY_ID=$AWS_WES_ACCESS_KEY_ID
 ENV AWS_WES_SECRET_ACCESS_KEY=$AWS_WES_SECRET_ACCESS_KEY
+ENV PATH="${PATH}:~/.dotnet/tools"
 
 RUN apt update -y
-RUN apt install apt-utils zip unzip jq -y
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
-RUN source ~/.bashrc && nvm install v20.7.0
+RUN apt install apt-utils build-essential libssl-dev zip unzip jq -y
+RUN curl -sL https://deb.nodesource.com/setup_20.x | bash -
+RUN apt install -y nodejs
 RUN npm install -g serverless
+
 RUN dotnet tool install -g Amazon.Lambda.Tools
-ENV PATH="${PATH}:~/.dotnet/tools"
 
 RUN curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
 RUN unzip awscliv2.zip

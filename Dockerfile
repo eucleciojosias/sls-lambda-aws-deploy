@@ -13,9 +13,9 @@ ENV AWS_WES_ACCESS_KEY_ID=$AWS_WES_ACCESS_KEY_ID
 ENV AWS_WES_SECRET_ACCESS_KEY=$AWS_WES_SECRET_ACCESS_KEY
 
 RUN apt update -y
-RUN curl -sL https://deb.nodesource.com/setup_18.x | bash -
-RUN apt install -y nodejs
-RUN apt install zip unzip jq -y
+RUN apt install apt-utils zip unzip jq -y
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
+RUN source ~/.bashrc && nvm install v20.7.0
 RUN npm install -g serverless
 RUN dotnet tool install -g Amazon.Lambda.Tools
 ENV PATH="${PATH}:~/.dotnet/tools"

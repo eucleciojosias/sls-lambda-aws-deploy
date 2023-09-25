@@ -8,6 +8,8 @@ provider:
   deploymentBucket:
     name: ${env:S3_BUCKET}
     maxPreviousDeploymentArtifacts: 3
+  iam:
+    role: ${env:AWS_EXECUTION_ROLE_ARN}
 
 package:
   individually: true

@@ -50,7 +50,7 @@ export AWS_ACCESS_KEY_ID=$AWS_WES_ACCESS_KEY_ID
 export AWS_SECRET_ACCESS_KEY=$AWS_WES_SECRET_ACCESS_KEY
 
 echo "=============================================="
-cat /serverless.yml | sed "s/{SERVICE_NAME}/$SERVICE_ID/g" > ./serverless.yaml
+cat /serverless.yml | sed "s/{SERVICE_NAME}/sls-$SERVICE_ID/g" > ./serverless.yaml
 
 build_env_json
 
@@ -64,8 +64,8 @@ cat ./env.json
 echo "=============================================="
 dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
 sls_cmd=" \
-  serverless deploy  \
-  --verbose          \
+  serverless deploy \
+  --verbose \
   --param handler=$HANDLER \
   --stage $STAGE
 "

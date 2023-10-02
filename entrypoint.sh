@@ -17,20 +17,6 @@ enable_debug() {
 }
 enable_debug
 
-build_env_json() {
-  env_json="{}"
-  custom_values=$(env | awk -F = '/^ENV_/ {print $1}')
-  for data in ${custom_values}
-  do
-    # Remove prefix
-    var_name=$(echo $data | sed 's/'^ENV_'//g')
-    var_value=$(bash -c "echo \${$data}")
-    env_json=$(echo "$env_json" | jq --arg "$var_name" "$var_value" ". + {${var_name}: \$${var_name}}")
-  done
-
-  echo "$env_json" > ./env.json
-}
-
 STAGE=${STAGE:-$BITBUCKET_BRANCH}
 
 # Required parameters
@@ -38,16 +24,10 @@ SERVERLESS_FILE=${SERVERLESS_FILE:?'SERVERLESS_FILE environment variable missing
 
 # Merge template and app yml files
 cp "$SERVERLESS_FILE" .
-yq eval-all '. as $item ireduce ({}; . * $item )' "$TEMPLATE_FILE" .template.yml > /tmp/a.yml
+yq eval-all '. as $item ireduce ({}; . * $item )' "$SERVERLESS_FILE" /template.yaml > /tmp/a.yaml
 
 # Force log retention value
-yq e '(.functions[]) .logRetentionInDays |= 7' /tmp/a.yml > ./serverless.yml
-
-build_env_json
-echo "env.json"
-echo "=============================================="
-cat ./env.json
-echo "=============================================="
+yq e '(.functions[]) .logRetentionInDays |= 7' /tmp/a.yaml > ./serverless.yaml
 
 echo "Final serverless.yaml:"
 echo "=============================================="

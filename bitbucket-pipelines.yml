@@ -3,7 +3,7 @@ image:
 
 pipelines:
   branches:
-    dotnet:
+    main:
     - step:
         name: Build and Push
         condition:
@@ -23,7 +23,7 @@ pipelines:
           aws ecr-public describe-repositories --repository-names ${BITBUCKET_REPO_SLUG} ||
             aws ecr-public create-repository --repository-name $BITBUCKET_REPO_SLUG
         - IMAGE_NAME=public.ecr.aws/example/$BITBUCKET_REPO_SLUG
-        - IMAGE_TAG=dotnet
+        - IMAGE_TAG=main
         - |
           docker build --build-arg S3_BUCKET=$S3_BUCKET \
             --build-arg AWS_EXECUTION_ROLE_ARN=$AWS_EXECUTION_ROLE_ARN \

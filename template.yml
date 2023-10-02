@@ -1,0 +1,14 @@
+frameworkVersion: '3'
+
+custom:
+  fullName: sls-${sls:stage}-${self:service}
+
+provider:
+  stackName: ${self:custom.fullName}
+  runtime: provided
+  region: ${env:AWS_REGION}
+  deploymentBucket:
+    name: ${env:S3_BUCKET}
+    maxPreviousDeploymentArtifacts: 3
+  iam:
+    role: ${env:AWS_EXECUTION_ROLE_ARN}

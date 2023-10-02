@@ -34,39 +34,29 @@ build_env_json() {
 STAGE=${STAGE:-$BITBUCKET_BRANCH}
 
 # Required parameters
-SERVICE_ID=${SERVICE_ID:?'SERVICE_ID environment variable missing.'}
-FUNCTION_PATH=${FUNCTION_PATH:?'FUNCTION_PATH environment variable missing.'}
-HANDLER=${HANDLER:?'HANDLER environment variable missing.'}
+SERVERLESS_FILE=${SERVERLESS_FILE:?'SERVERLESS_FILE environment variable missing.'}
 
+# Merge template and app yml files
+cp "$SERVERLESS_FILE" .
+yq eval-all '. as $item ireduce ({}; . * $item )' "$TEMPLATE_FILE" .template.yml > /tmp/a.yml
 
-# ===============================
-echo "Building dotnet project on $FUNCTION_PATH"
-cd "$FUNCTION_PATH"
-
-aws codeartifact login --tool dotnet --repository acme-nextgen-nuget \
-  --domain acme --domain-owner "$AWS_ACCOUNT_ID" --region "$AWS_REGION"
-
-export AWS_ACCESS_KEY_ID=$AWS_WES_ACCESS_KEY_ID
-export AWS_SECRET_ACCESS_KEY=$AWS_WES_SECRET_ACCESS_KEY
-
-echo "=============================================="
-cat /serverless.yml | sed "s/{SERVICE_NAME}/sls-$SERVICE_ID/g" > ./serverless.yaml
+# Force log retention value
+yq e '(.functions[]) .logRetentionInDays |= 7' /tmp/a.yml > ./serverless.yml
 
 build_env_json
+echo "env.json"
+echo "=============================================="
+cat ./env.json
+echo "=============================================="
 
 echo "Final serverless.yaml:"
 echo "=============================================="
 cat ./serverless.yaml
 echo "=============================================="
-echo "env.json"
-cat ./env.json
 
-echo "=============================================="
-dotnet lambda package --output-package bin/Release/net7.0/lambda.zip
 sls_cmd=" \
   serverless deploy \
   --verbose \
-  --param handler=$HANDLER \
   --stage $STAGE
 "
 

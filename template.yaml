@@ -1,10 +1,6 @@
 frameworkVersion: '3'
 
-custom:
-  fullName: sls-${sls:stage}-${self:service}
-
 provider:
-  stackName: ${self:custom.fullName}
   runtime: provided
   region: ${env:AWS_REGION}
   deploymentBucket:

@@ -26,8 +26,13 @@ SERVERLESS_FILE=${SERVERLESS_FILE:?'SERVERLESS_FILE environment variable missing
 cp "$SERVERLESS_FILE" .
 yq eval-all '. as $item ireduce ({}; . * $item )' "$SERVERLESS_FILE" /template.yaml > /tmp/a.yaml
 
+# Add prefix `sls-` to service name
+yq e -i '.service |= "sls-" + .' /tmp/a.yaml
+
 # Force log retention value
-yq e '(.functions[]) .logRetentionInDays |= 7' /tmp/a.yaml > ./serverless.yaml
+# yq e '(.functions[]) .logRetentionInDays |= 7' /tmp/a.yaml > ./serverless.yaml
+
+cat /tmp/a.yaml > ./serverless.yaml
 
 echo "Final serverless.yaml:"
 echo "=============================================="

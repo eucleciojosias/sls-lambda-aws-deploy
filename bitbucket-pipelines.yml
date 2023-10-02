@@ -22,6 +22,7 @@ pipelines:
             --username AWS --password-stdin public.ecr.aws
           aws ecr-public describe-repositories --repository-names ${BITBUCKET_REPO_SLUG} ||
             aws ecr-public create-repository --repository-name $BITBUCKET_REPO_SLUG
+
         - IMAGE_NAME=public.ecr.aws/example/$BITBUCKET_REPO_SLUG
         - IMAGE_TAG=main
         - |

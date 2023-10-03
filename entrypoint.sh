@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-
 set -e
 printf "
   ____ ___ ____  _____    _    ____  __  __
@@ -41,7 +40,7 @@ yq eval-all '. as $item ireduce ({}; . * $item )' "$SERVERLESS_FILE" /template.y
 yq e -i '.service |= "sls-" + .' /tmp/a.yaml
 
 # Force log retention value
-# yq e '(.functions[]) .logRetentionInDays |= 7' /tmp/a.yaml > ./serverless.yaml
+yq e '(.functions[]) .logRetentionInDays |= 7' /tmp/a.yaml > ./serverless.yaml
 
 cat /tmp/a.yaml > ./serverless.yaml
 

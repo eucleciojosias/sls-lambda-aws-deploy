@@ -2,6 +2,15 @@ image:
   name: atlassian/pipelines-awscli:latest
 
 pipelines:
+  custom:
+    preview_lambda_cleanup:
+      - step:
+          name: Cleanup Preview Lambdas
+          image:
+            name: atlassian/default-image:4
+          script:
+            - ./cleanup-preview-lambdas.sh
+
   branches:
     main:
     - step:

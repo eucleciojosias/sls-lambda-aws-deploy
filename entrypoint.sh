@@ -28,6 +28,9 @@ build_params() {
 }
 
 STAGE=${STAGE:-$BITBUCKET_BRANCH}
+if [[ ! -z "$BITBUCKET_PR_ID" ]]; then
+  STAGE=$BITBUCKET_PR_ID
+fi
 
 # Required parameters
 SERVERLESS_FILE=${SERVERLESS_FILE:?'SERVERLESS_FILE environment variable missing.'}
@@ -41,8 +44,6 @@ yq e -i '.service |= "sls-" + .' /tmp/a.yaml
 
 # Force log retention value
 yq e '(.functions[]) .logRetentionInDays |= 7' /tmp/a.yaml > ./serverless.yaml
-
-cat /tmp/a.yaml > ./serverless.yaml
 
 echo "Final serverless.yaml:"
 echo "=============================================="
@@ -58,7 +59,7 @@ sls_cmd=" \
   $params_list
 "
 echo "=============================================="
-printf "${sls_cmd//--/\\n    --}"
+printf "${sls_cmd//--/\\n    --}\n"
 echo "=============================================="
 
 bash -c "$sls_cmd"

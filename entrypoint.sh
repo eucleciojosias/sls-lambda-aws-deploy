@@ -55,7 +55,8 @@ build_params
 sls_cmd=" \
   serverless deploy \
   --verbose \
-  --stage $STAGE
+  --stage $STAGE \
+  --param serverlessFilePath=$SERVERLESS_FILE
   $params_list
 "
 echo "=============================================="

@@ -1,8 +1,13 @@
-frameworkVersion: '3'
+custom:
+  defaultTags:
+    pr_id: ${env:BITBUCKET_PR_ID}
+    repo_slug: ${env:BITBUCKET_REPO_SLUG}
+    serverless_file_path: ${param:serverlessFilePath}
 
 provider:
   runtime: provided
   region: ${env:AWS_REGION}
+  tags: ${self:custom.defaultTags}
   deploymentBucket:
     name: ${env:S3_BUCKET}
     maxPreviousDeploymentArtifacts: 3

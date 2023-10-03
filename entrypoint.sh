@@ -17,6 +17,17 @@ enable_debug() {
 }
 enable_debug
 
+params_list=""
+build_params() {
+  params=$(env | awk -F = '/^PARAM_/ {print $1}')
+  for data in ${params}
+  do
+    # Remove prefix
+    var_name=$(echo $data | sed 's/'^PARAM_'//g')
+    params_list="$params_list --param $var_name=\"\${$data}\""
+  done
+}
+
 STAGE=${STAGE:-$BITBUCKET_BRANCH}
 
 # Required parameters
@@ -39,11 +50,16 @@ echo "=============================================="
 cat ./serverless.yaml
 echo "=============================================="
 
+build_params
+
 sls_cmd=" \
   serverless deploy \
   --verbose \
   --stage $STAGE
+  $params_list
 "
+echo "=============================================="
+printf "${sls_cmd//--/\\n    --}"
+echo "=============================================="
 
-echo "$sls_cmd"
 bash -c "$sls_cmd"

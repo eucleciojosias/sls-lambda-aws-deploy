@@ -20,7 +20,7 @@ echo "================================================"
 sls_cmd=" \
   serverless $action \
   --verbose \
-  --stage $STAGE \
+  --stage $stage \
   --param serverlessFilePath=$SERVERLESS_FILE
   $params_list
 "

@@ -38,4 +38,4 @@ ACTION=${ACTION:-'deploy'}
 
 # Merge template and app yml files
 cp "$SERVERLESS_FILE" .
-./run-sls.sh "$stage" "$ACTION" "$params_list"
+./run-sls.sh "$STAGE" "$ACTION" "$params_list"

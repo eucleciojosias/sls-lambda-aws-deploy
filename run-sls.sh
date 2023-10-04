@@ -4,9 +4,10 @@ stage=${1:?"The first param \`stage\` is missing"}
 action=${2:?"The second param \`action\` is missing"}
 params_list=${3:-""}
 SERVERLESS_FILE=${SERVERLESS_FILE:-"/tmp/serverless.yaml"}
+TEMPLATE_FILE=${TEMPLATE_FILE:-"/template.yaml"}
 
 # Merge template and app yml files
-yq eval-all '. as $item ireduce ({}; . * $item )' "$SERVERLESS_FILE" ./template.yaml > /tmp/a.yaml
+yq eval-all '. as $item ireduce ({}; . * $item )' "$SERVERLESS_FILE" "$TEMPLATE_FILE" > /tmp/a.yaml
 # Add prefix `sls-` to service name
 yq e -i '.service |= "sls-" + .' /tmp/a.yaml
 # Force log retention value

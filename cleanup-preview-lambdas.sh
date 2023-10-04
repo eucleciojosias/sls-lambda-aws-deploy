@@ -67,12 +67,9 @@ for service in $sls_services; do
       aws s3 cp --quiet "${latest_version}serverless-state.json" ./serverless-state.json --region "$AWS_REGION"
 
       tags=$(cat ./serverless-state.json | jq -r .service.provider.tags)
-      # repo_slug=$(echo "$tags" | jq -r .repo_slug)
-      repo_slug="acme-core-auth"
-      # pr_id=$(echo "$tags" | jq -r .pr_id)
-      pr_id=17
-      # serverless_file_path=$(echo "$tags" | jq -r .serverless_file_path)
-      serverless_file_path="Infrastructure/Aws/serverless.yaml"
+      repo_slug=$(echo "$tags" | jq -r .repo_slug)
+      pr_id=$(echo "$tags" | jq -r .pr_id)
+      serverless_file_path=$(echo "$tags" | jq -r .serverless_file_path)
 
       echo "SERVICE: ${service//\//}"
       echo "STAGE: ${stage//\//}"
@@ -90,7 +87,10 @@ for service in $sls_services; do
 
       if [[ "$pr_data" != "{}" ]] && [[ "$pr_state" != "OPEN" ]]; then
         get_serverless_file "$repo_slug" "$pr_branch" "$serverless_file_path"
-        ./run-sls.sh "$stage" "remove"
+        export BITBUCKET_PR_ID=$pr_id
+        export BITBUCKET_REPO_SLUG=$repo_slug
+        export TEMPLATE_FILE=./template.yaml
+        ./run-sls.sh "${stage//\//}" "remove"
       fi
     fi
   done

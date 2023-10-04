@@ -18,11 +18,12 @@ pipelines:
         condition:
           changesets:
             includePaths:
-              - "serverless.yml"
               - ".dockerignore"
               - "Dockerfile"
-              - "entrypoint.sh"
+              - "template.yml"
               - "pipe.yml"
+              - "entrypoint.sh"
+              - "run-sls.sh"
         services:
           - docker
         script:

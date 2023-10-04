@@ -20,12 +20,9 @@ echo "================================================"
 sls_cmd=" \
   serverless $action \
   --verbose \
-  --debug \
   --stage $STAGE \
   --param serverlessFilePath=$SERVERLESS_FILE
   $params_list
 "
-echo "================================================"
 printf "${sls_cmd//--/\\n    --}\n"
-echo "================================================"
-# bash -c "$sls_cmd"
+bash -c "$sls_cmd"

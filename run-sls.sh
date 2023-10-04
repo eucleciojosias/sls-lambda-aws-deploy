@@ -26,4 +26,5 @@ sls_cmd=" \
   $params_list
 "
 printf "${sls_cmd//--/\\n    --}\n"
+
 bash -c "$sls_cmd"

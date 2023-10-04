@@ -9,7 +9,7 @@ printf "
 
 "
 
-AWS_REGION=us-east-2
+
 
 # Setup
 curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
@@ -22,25 +22,8 @@ apt install yq -y
 npm install -g serverless
 
 # Bitbucket API
-namespace=websites
-host=https://api.bitbucket.org/2.0
-workspace=acmesports
-
-access_token=$(curl -sX POST -u "$BITBUCKET_CLIENT_ID:$BITBUCKET_SECRET" \
-    "https://bitbucket.org/site/oauth2/access_token" \
-    -d grant_type=client_credentials -d scopes=pullrequest | jq -r .access_token)
-
-get_pr_data() {
-  repo_slug=$1
-  pr_id=$2
-
-  url="$host/repositories/$workspace/$repo_slug/pullrequests/$pr_id?fields=state,source.branch"
-  response=$(curl -s "$url" \
-      -H "Authorization: Bearer $access_token" \
-      -H "Content-Type: application/json")
-
-  echo "$response"
-}
+access_token=$(./get-bitbucket-token.sh)
+non_preview_branches=("main" "master" "develop" "staging" "platkb-820")
 
 get_serverless_file() {
   repo_slug=$1
@@ -54,11 +37,12 @@ get_serverless_file() {
       -o /tmp/serverless.yaml
 }
 
+# Check bucket for preview lambdas
 sls_services=$(aws s3 ls "s3://$S3_BUCKET/serverless/" --region "$AWS_REGION" | awk '{print $2}')
 for service in $sls_services; do
   stages=$(aws s3 ls "s3://$S3_BUCKET/serverless/$service" --region "$AWS_REGION" | awk '{print $2}')
   for stage in $stages; do
-    if [[ "$stage" != "develop" ]]; then
+    if [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" == "${non_preview_branches[@]}" ]]; then
       latest_version=$(aws s3 ls "s3://$S3_BUCKET/serverless/${service}${stage}" --region "$AWS_REGION" | awk '{print $2}' | tail -1)
       latest_version="s3://$S3_BUCKET/serverless/${service}${stage}${latest_version}"
 
@@ -78,7 +62,7 @@ for service in $sls_services; do
       echo "SERVERLESS FILE: $serverless_file_path"
 
       echo "...Checking PR state"
-      pr_data=$(get_pr_data "$repo_slug" "$pr_id")
+      pr_data=$(./get-pr-data.sh "$access_token" "$repo_slug" "$pr_id")
       pr_state=$(echo "$pr_data" | jq -r .state)
       pr_branch=$(echo "$pr_data" | jq -r .source.branch.name)
 

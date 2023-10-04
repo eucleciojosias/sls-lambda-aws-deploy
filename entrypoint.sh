@@ -26,15 +26,31 @@ build_params() {
     params_list="$params_list --param $var_name=\"\${$data}\""
   done
 }
+build_params
+
+# Required parameters
+SERVERLESS_FILE=${SERVERLESS_FILE:?'SERVERLESS_FILE environment variable missing.'}
+ACTION=${ACTION:-'deploy'}
+
+non_preview_branches=("main" "master" "develop" "staging" "platkb-820")
+if [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" == "${non_preview_branches[@]}" ]]; then
+  PR_URL=${PullRequestURL:?'PullRequestURL is required to this branch'}
+  pr_id=$(basename "$PullRequestURL")
+
+  access_token=$(./get-bitbucket-token.sh)
+  pr_data=$(./get-pr-data.sh "$access_token" "$BITBUCKET_REPO_SLUG" "$pr_id")
+  if [[ "$pr_data" == "{}" ]] || [[ "$pr_state" != "OPEN" ]]; then
+    echo "An open Pull Request is required to this branch"
+    exit 1
+  fi
+
+  export BITBUCKET_PR_ID=$pr_id
+fi
 
 STAGE=${STAGE:-$BITBUCKET_BRANCH}
 if [[ ! -z "$BITBUCKET_PR_ID" ]]; then
   STAGE=$BITBUCKET_PR_ID
 fi
-
-# Required parameters
-SERVERLESS_FILE=${SERVERLESS_FILE:?'SERVERLESS_FILE environment variable missing.'}
-ACTION=${ACTION:-'deploy'}
 
 # Merge template and app yml files
 cp "$SERVERLESS_FILE" .

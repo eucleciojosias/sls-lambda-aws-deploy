@@ -10,6 +10,7 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 - pipe: acmesports/acme-lambda-deploy:main
   variables:
     SERVERLESS_FILE: Infrastructure/Aws/serverless.yaml
+    # ACTION: '<string>' # Optional. Default: `deploy`
     # AWS_ACCOUNT_ID: '<string>' # Optional if already defined in the context.
     # AWS_ACCESS_KEY_ID: '<string>' # Optional if already defined in the context.
     # AWS_SECRET_ACCESS_KEY: '<string>' # Optional if already defined in the context.
@@ -22,10 +23,11 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
 | Variable                   | Usage                                                                         |
 |----------------------------|-------------------------------------------------------------------------------|
 | SERVERLESS_FILE (*)        | The directory ths serverless.yaml.                                            |
-| AWS_ACCOUNT_ID (**)        | AWS account id. Default: `AWS_ACCOUNT_ID`                                     |
-| AWS_ACCESS_KEY_ID (**)     | AWS access key id. Default: `SLS_AWS_ACCESS_KEY`                              |
-| AWS_SECRET_ACCESS_KEY (**) | AWS secret key. Default: `SLS_AWS_SECRET_KEY`                                 |
-| AWS_REGION (**)            | AWS region. Default: `us-east-2`                                              |
+| ACTION (**)                | Serverless must `deploy` or `remove`. Default: `deploy`.                      |
+| AWS_ACCOUNT_ID (**)        | AWS account id. Default: `AWS_ACCOUNT_ID`.                                    |
+| AWS_ACCESS_KEY_ID (**)     | AWS access key id. Default: `SLS_AWS_ACCESS_KEY`.                             |
+| AWS_SECRET_ACCESS_KEY (**) | AWS secret key. Default: `SLS_AWS_SECRET_KEY`.                                |
+| AWS_REGION (**)            | AWS region. Default: `us-east-2`.                                             |
 | DEBUG                      | Turn on extra debug information. Default: `false`.                            |
 
 > _(*) = required variable. This variable needs to be specified always when using the pipe._

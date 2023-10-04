@@ -27,8 +27,8 @@ host=https://api.bitbucket.org/2.0
 workspace=acmesports
 
 access_token=$(curl -sX POST -u "$BITBUCKET_CLIENT_ID:$BITBUCKET_SECRET" \
-      "https://bitbucket.org/site/oauth2/access_token" \
-      -d grant_type=client_credentials -d scopes=pullrequest | jq -r .access_token)
+    "https://bitbucket.org/site/oauth2/access_token" \
+    -d grant_type=client_credentials -d scopes=pullrequest | jq -r .access_token)
 
 get_pr_data() {
   repo_slug=$1
@@ -62,11 +62,9 @@ for fn in $functions; do
   fnArn=$(echo "$fn" | jq -r .arn)
 
   tags=$(aws lambda list-tags --region "$AWS_REGION" --resource "$fnArn")
-  stage=$(echo $tags | jq -r .Tags.STAGE)
   repo_slug=$(echo $tags | jq -r .Tags.repo_slug)
   pr_id=$(echo $tags | jq -r .Tags.pr_id)
-  # serverless_file_path=$(echo $tags | jq -r .Tags.serverless_file_path)
-  serverless_file_path=Infrastructure/Aws/serverless.yaml
+  serverless_file_path=$(echo $tags | jq -r .Tags.serverless_file_path)
 
   pr_data=$(get_pr_data "$repo_slug" "$pr_id")
   pr_state=$(echo "$pr_data" | jq -r .state)

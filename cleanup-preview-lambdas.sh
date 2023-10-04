@@ -21,11 +21,10 @@ non_preview_branches=("main" "master" "develop" "staging")
 
 get_serverless_file() {
   repo_slug=$1
-  branch=$2
+  pr_last_commit=$2
   serverless_file_path=$3
 
-  url="$host/repositories/$workspace/$repo_slug/src/$branch/$serverless_file_path"
-  echo "$url"
+  url="$host/repositories/$workspace/$repo_slug/src/$pr_last_commit/$serverless_file_path"
   curl -s -X GET "$url" \
       -H "Authorization: Bearer $access_token" \
       -H "Content-Type: application/xml" \
@@ -60,12 +59,14 @@ for service in $sls_services; do
       pr_data=$(./get-pr-data.sh "$access_token" "$repo_slug" "$pr_id")
       pr_state=$(echo "$pr_data" | jq -r .state)
       pr_branch=$(echo "$pr_data" | jq -r .source.branch.name)
+      pr_last_commit=$(echo "$pr_data" | jq -r .source.commit.hash)
 
       echo "PR BRANCH: $pr_branch"
       echo "PR STATE: $pr_state"
+      echo "PR LAST COMMIT: $pr_last_commit"
 
       if [[ "$pr_data" != "{}" ]] && [[ "$pr_state" != "OPEN" ]]; then
-        get_serverless_file "$repo_slug" "$pr_branch" "$serverless_file_path"
+        get_serverless_file "$repo_slug" "$pr_last_commit" "$serverless_file_path"
         export BITBUCKET_PR_ID=$pr_id
         export BITBUCKET_REPO_SLUG=$repo_slug
         export TEMPLATE_FILE=./template.yaml

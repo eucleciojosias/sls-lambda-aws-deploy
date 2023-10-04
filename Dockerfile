@@ -21,6 +21,7 @@ RUN npm install -g serverless
 WORKDIR /
 
 COPY ./entrypoint.sh /
+COPY ./run-sls.sh /
 COPY ./template.yaml /
 
 ENTRYPOINT ["/entrypoint.sh"]

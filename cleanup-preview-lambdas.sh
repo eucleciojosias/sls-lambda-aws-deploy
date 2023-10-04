@@ -90,7 +90,7 @@ for service in $sls_services; do
 
       if [[ "$pr_data" != "{}" ]] && [[ "$pr_state" != "OPEN" ]]; then
         get_serverless_file "$repo_slug" "$pr_branch" "$serverless_file_path"
-        ./run-sls.sh "$stage" "remove" "serverless_file_path" "/tmp/serverless.yaml"
+        ./run-sls.sh "$stage" "remove"
       fi
     fi
   done

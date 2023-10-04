@@ -37,8 +37,9 @@ if [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" == "${non_preview_branches
   PR_URL=${PullRequestURL:?'PullRequestURL is required to this branch'}
   pr_id=$(basename "$PullRequestURL")
 
-  access_token=$(./get-bitbucket-token.sh)
-  pr_data=$(./get-pr-data.sh "$access_token" "$BITBUCKET_REPO_SLUG" "$pr_id")
+  access_token=$(/get-bitbucket-token.sh)
+  pr_data=$(/get-pr-data.sh "$access_token" "$BITBUCKET_REPO_SLUG" "$pr_id")
+  pr_state=$(echo "$pr_data" | jq -r .state)
   if [[ "$pr_data" == "{}" ]] || [[ "$pr_state" != "OPEN" ]]; then
     echo "An open Pull Request is required to this branch"
     exit 1

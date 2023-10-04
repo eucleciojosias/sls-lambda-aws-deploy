@@ -20,8 +20,7 @@ RUN npm install -g serverless
 
 WORKDIR /
 
-COPY ./entrypoint.sh /
-COPY ./run-sls.sh /
+COPY ./entrypoint.sh ./run-sls.sh ./get-bitbucket-token.sh ./get-pr-data.sh /
 COPY ./template.yaml /
 
 ENTRYPOINT ["/entrypoint.sh"]

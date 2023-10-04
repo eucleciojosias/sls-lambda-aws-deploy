@@ -54,46 +54,44 @@ get_serverless_file() {
       -o /tmp/serverless.yaml
 }
 
-functions=$(aws lambda list-functions --region "$AWS_REGION" \
-  --query 'Functions[].{name: FunctionName, arn: FunctionArn}' | jq -c '.[] | select(.name | startswith("sls-"))')
+sls_services=$(aws s3 ls "s3://$S3_BUCKET/serverless/" --region "$AWS_REGION" | awk '{print $2}')
+for service in $sls_services; do
+  stages=$(aws s3 ls "s3://$S3_BUCKET/serverless/$service" --region "$AWS_REGION" | awk '{print $2}')
+  for stage in $stages; do
+    if [[ "$stage" != "develop" ]]; then
+      latest_version=$(aws s3 ls "s3://$S3_BUCKET/serverless/${service}${stage}" --region "$AWS_REGION" | awk '{print $2}' | tail -1)
+      latest_version="s3://$S3_BUCKET/serverless/${service}${stage}${latest_version}"
 
-for fn in $functions; do
-  fnName=$(echo "$fn" | jq -r .name)
-  fnArn=$(echo "$fn" | jq -r .arn)
+      echo "************************************************"
+      echo "...Reading serverless state: s3://$S3_BUCKET/serverless/${service}${stage}"
+      aws s3 cp --quiet "${latest_version}serverless-state.json" ./serverless-state.json --region "$AWS_REGION"
 
-  tags=$(aws lambda list-tags --region "$AWS_REGION" --resource "$fnArn")
-  repo_slug=$(echo $tags | jq -r .Tags.repo_slug)
-  pr_id=$(echo $tags | jq -r .Tags.pr_id)
-  serverless_file_path=$(echo $tags | jq -r .Tags.serverless_file_path)
+      tags=$(cat ./serverless-state.json | jq -r .service.provider.tags)
+      # repo_slug=$(echo "$tags" | jq -r .repo_slug)
+      repo_slug="acme-core-auth"
+      # pr_id=$(echo "$tags" | jq -r .pr_id)
+      pr_id=17
+      # serverless_file_path=$(echo "$tags" | jq -r .serverless_file_path)
+      serverless_file_path="Infrastructure/Aws/serverless.yaml"
 
-  pr_data=$(get_pr_data "$repo_slug" "$pr_id")
-  pr_state=$(echo "$pr_data" | jq -r .state)
-  pr_branch=$(echo "$pr_data" | jq -r .source.branch.name)
+      echo "SERVICE: ${service//\//}"
+      echo "STAGE: ${stage//\//}"
+      echo "REPO SLUG: $repo_slug"
+      echo "PR ID: $pr_id"
+      echo "SERVERLESS FILE: $serverless_file_path"
 
-  echo "************************************************"
-  echo "FUNCTION: $fnName"
-  echo "STAGE: $stage"
-  echo "REPO SLUG: $repo_slug"
-  echo "PR BRANCH: $pr_branch"
-  echo "PR STATE: $pr_state"
-  echo "PR ID: $pr_id"
+      echo "...Checking PR state"
+      pr_data=$(get_pr_data "$repo_slug" "$pr_id")
+      pr_state=$(echo "$pr_data" | jq -r .state)
+      pr_branch=$(echo "$pr_data" | jq -r .source.branch.name)
 
-  if [[ "$pr_data" != "{}" ]] && [[ "$pr_state" != "OPEN" ]]; then
-    get_serverless_file "$repo_slug" "$pr_branch" "$serverless_file_path"
-    # Merge template and app yml files
-    yq eval-all '. as $item ireduce ({}; . * $item )' /tmp/serverless.yaml ./template.yaml > ./serverless.yaml
-    # Add prefix `sls-` to service name
-    yq e -i '.service |= "sls-" + .' ./serverless.yaml
+      echo "PR BRANCH: $pr_branch"
+      echo "PR STATE: $pr_state"
 
-    echo "Final serverless.yaml:"
-    echo "================================================"
-    cat ./serverless.yaml
-    echo "================================================"
-
-    sls_cmd="serverless remove --verbose --debug --stage $stage"
-    echo "================================================"
-    printf "${sls_cmd//--/\\n    --}\n"
-    echo "================================================"
-    # bash -c "$sls_cmd"
-  fi
+      if [[ "$pr_data" != "{}" ]] && [[ "$pr_state" != "OPEN" ]]; then
+        get_serverless_file "$repo_slug" "$pr_branch" "$serverless_file_path"
+        ./run-sls.sh "$stage" "remove" "serverless_file_path" "/tmp/serverless.yaml"
+      fi
+    fi
+  done
 done

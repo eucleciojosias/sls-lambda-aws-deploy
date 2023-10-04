@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -e
+
 printf "
   ____ ___ ____  _____    _    ____  __  __
  / ___|_ _|  _ \| ____|  / \  |  _ \|  \/  |
@@ -9,21 +10,14 @@ printf "
 
 "
 
-
-
-# Setup
-curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-unzip awscliv2.zip
-./aws/install
-
-add-apt-repository ppa:rmescandon/yq
-apt update
-apt install yq -y
-npm install -g serverless
+export AWS_ACCESS_KEY_ID=$SLS_AWS_ACCESS_KEY_ID
+export AWS_SECRET_ACCESS_KEY=$SLS_AWS_SECRET_ACCESS_KEY
 
 # Bitbucket API
+host=https://api.bitbucket.org/2.0
+workspace=acmesports
 access_token=$(./get-bitbucket-token.sh)
-non_preview_branches=("main" "master" "develop" "staging" "platkb-820")
+non_preview_branches=("main" "master" "develop" "staging")
 
 get_serverless_file() {
   repo_slug=$1
@@ -31,6 +25,7 @@ get_serverless_file() {
   serverless_file_path=$3
 
   url="$host/repositories/$workspace/$repo_slug/src/$branch/$serverless_file_path"
+  echo "$url"
   curl -s -X GET "$url" \
       -H "Authorization: Bearer $access_token" \
       -H "Content-Type: application/xml" \
@@ -42,13 +37,13 @@ sls_services=$(aws s3 ls "s3://$S3_BUCKET/serverless/" --region "$AWS_REGION" | 
 for service in $sls_services; do
   stages=$(aws s3 ls "s3://$S3_BUCKET/serverless/$service" --region "$AWS_REGION" | awk '{print $2}')
   for stage in $stages; do
-    if [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" == "${non_preview_branches[@]}" ]]; then
+    if [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" != "${non_preview_branches[@]}" ]]; then
       latest_version=$(aws s3 ls "s3://$S3_BUCKET/serverless/${service}${stage}" --region "$AWS_REGION" | awk '{print $2}' | tail -1)
       latest_version="s3://$S3_BUCKET/serverless/${service}${stage}${latest_version}"
 
       echo "************************************************"
-      echo "...Reading serverless state: s3://$S3_BUCKET/serverless/${service}${stage}"
-      aws s3 cp --quiet "${latest_version}serverless-state.json" ./serverless-state.json --region "$AWS_REGION"
+      echo "...Reading serverless state"
+      aws s3 cp "${latest_version}serverless-state.json" ./serverless-state.json --region "$AWS_REGION"
 
       tags=$(cat ./serverless-state.json | jq -r .service.provider.tags)
       repo_slug=$(echo "$tags" | jq -r .repo_slug)

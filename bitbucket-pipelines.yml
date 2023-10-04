@@ -9,6 +9,7 @@ pipelines:
           image:
             name: atlassian/default-image:4
           script:
+            - ./setup.sh
             - ./cleanup-preview-lambdas.sh
 
   branches:
@@ -23,6 +24,8 @@ pipelines:
               - "template.yml"
               - "pipe.yml"
               - "entrypoint.sh"
+              - "get-bitbucket-token.sh"
+              - "get-pr-data.sh"
               - "run-sls.sh"
         services:
           - docker

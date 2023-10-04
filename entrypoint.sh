@@ -32,8 +32,9 @@ build_params
 SERVERLESS_FILE=${SERVERLESS_FILE:?'SERVERLESS_FILE environment variable missing.'}
 ACTION=${ACTION:-'deploy'}
 
-non_preview_branches=("main" "master" "develop" "staging" "platkb-820")
-if [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" == "${non_preview_branches[@]}" ]]; then
+non_preview_branches=("main" "master" "develop" "staging")
+if [[ -z "$BITBUCKET_PR_ID" ]] &&
+  [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" == "${non_preview_branches[@]}" ]]; then
   PR_URL=${PullRequestURL:?'PullRequestURL is required to this branch'}
   pr_id=$(basename "$PullRequestURL")
 

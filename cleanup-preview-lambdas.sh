@@ -17,7 +17,7 @@ export AWS_SECRET_ACCESS_KEY=$SLS_AWS_SECRET_ACCESS_KEY
 host=https://api.bitbucket.org/2.0
 workspace=acmesports
 access_token=$(./get-bitbucket-token.sh)
-non_preview_branches=("main" "master" "develop" "staging")
+non_preview_branches=("main" "master" "develop" "staging" "production")
 
 get_serverless_file() {
   repo_slug=$1
@@ -36,11 +36,14 @@ sls_services=$(aws s3 ls "s3://$S3_BUCKET/serverless/" --region "$AWS_REGION" | 
 for service in $sls_services; do
   stages=$(aws s3 ls "s3://$S3_BUCKET/serverless/$service" --region "$AWS_REGION" | awk '{print $2}')
   for stage in $stages; do
-    if [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" != "${non_preview_branches[@]}" ]]; then
+    echo "************************************************"
+    echo "s3://$S3_BUCKET/serverless/${service}${stage}"
+
+    stage_trim=${stage//\//}
+    if [[ "${non_preview_branches[@]/$stage_trim/}" == "${non_preview_branches[@]}" ]]; then
       latest_version=$(aws s3 ls "s3://$S3_BUCKET/serverless/${service}${stage}" --region "$AWS_REGION" | awk '{print $2}' | tail -1)
       latest_version="s3://$S3_BUCKET/serverless/${service}${stage}${latest_version}"
 
-      echo "************************************************"
       echo "...Reading serverless state"
       aws s3 cp "${latest_version}serverless-state.json" ./serverless-state.json --region "$AWS_REGION"
 
@@ -65,7 +68,7 @@ for service in $sls_services; do
       echo "PR STATE: $pr_state"
       echo "PR LAST COMMIT: $pr_last_commit"
 
-      if [[ "$pr_data" != "{}" ]] && [[ "$pr_state" != "OPEN" ]]; then
+      if [[ "$pr_state" != "null" ]] && [[ "$pr_state" != "OPEN" ]]; then
         get_serverless_file "$repo_slug" "$pr_last_commit" "$serverless_file_path"
         export BITBUCKET_PR_ID=$pr_id
         export BITBUCKET_REPO_SLUG=$repo_slug

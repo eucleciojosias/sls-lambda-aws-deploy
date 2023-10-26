@@ -53,6 +53,9 @@ STAGE=${STAGE:-$BITBUCKET_BRANCH}
 if [[ ! -z "$BITBUCKET_PR_ID" ]]; then
   STAGE=$BITBUCKET_PR_ID
 fi
+if [[ "$BITBUCKET_BRANCH" == "staging" ]]; then
+  STAGE=develop
+fi
 
 # Merge template and app yml files
 cp "$SERVERLESS_FILE" .

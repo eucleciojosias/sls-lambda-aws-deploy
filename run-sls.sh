@@ -22,7 +22,7 @@ sls_cmd=" \
   serverless $action \
   --verbose \
   --stage $stage \
-  --param serverlessFilePath=$SERVERLESS_FILE
+  --param serverlessFilePath=$SERVERLESS_FILE \
   $params_list
 "
 printf "${sls_cmd//--/\\n    --}\n"

@@ -42,5 +42,7 @@ pipelines:
           docker build --build-arg S3_BUCKET=$S3_BUCKET \
             --build-arg AWS_EXECUTION_ROLE_ARN=$AWS_EXECUTION_ROLE_ARN \
             --build-arg AWS_REGION=$AWS_REGION \
+            --build-arg SUBNET_IDS=$SUBNET_IDS \
+            --build-arg SECURITY_GROUP_IDS=$SECURITY_GROUP_IDS \
             -t "$IMAGE_NAME:$IMAGE_TAG" .
         - docker push "$IMAGE_NAME:$IMAGE_TAG"

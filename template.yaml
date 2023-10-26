@@ -13,3 +13,12 @@ provider:
     maxPreviousDeploymentArtifacts: 3
   iam:
     role: ${env:AWS_EXECUTION_ROLE_ARN}
+  vpc:
+    securityGroupIds:
+      "Fn::Split":
+        - ","
+        - ${env:SECURITY_GROUP_IDS}
+    subnetIds:
+      "Fn::Split":
+        - ","
+        - ${env:SUBNET_IDS}

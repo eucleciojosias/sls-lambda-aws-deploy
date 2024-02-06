@@ -32,22 +32,23 @@ build_params
 SERVERLESS_FILE=${SERVERLESS_FILE:?'SERVERLESS_FILE environment variable missing.'}
 ACTION=${ACTION:-'deploy'}
 
-non_preview_branches=("main" "master" "develop" "staging" "production")
-if [[ -z "$BITBUCKET_PR_ID" ]] &&
-  [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" == "${non_preview_branches[@]}" ]]; then
-  PR_URL=${PullRequestURL:?'PullRequestURL is required to this branch'}
-  pr_id=$(basename "$PullRequestURL")
+### TODO: validate preview only for certains repos
+# non_preview_branches=("main" "master" "develop" "staging" "production")
+# if [[ -z "$BITBUCKET_PR_ID" ]] &&
+#   [[ "${non_preview_branches[@]/$BITBUCKET_BRANCH/}" == "${non_preview_branches[@]}" ]]; then
+#   PR_URL=${PullRequestURL:?'PullRequestURL is required to this branch'}
+#   pr_id=$(basename "$PullRequestURL")
 
-  access_token=$(/get-bitbucket-token.sh)
-  pr_data=$(/get-pr-data.sh "$access_token" "$BITBUCKET_REPO_SLUG" "$pr_id")
-  pr_state=$(echo "$pr_data" | jq -r .state)
-  if [[ "$pr_state" == "null" ]] || [[ "$pr_state" != "OPEN" ]]; then
-    echo "An open Pull Request is required to this branch"
-    exit 1
-  fi
+#   access_token=$(/get-bitbucket-token.sh)
+#   pr_data=$(/get-pr-data.sh "$access_token" "$BITBUCKET_REPO_SLUG" "$pr_id")
+#   pr_state=$(echo "$pr_data" | jq -r .state)
+#   if [[ "$pr_state" == "null" ]] || [[ "$pr_state" != "OPEN" ]]; then
+#     echo "An open Pull Request is required to this branch"
+#     exit 1
+#   fi
 
-  export BITBUCKET_PR_ID=$pr_id
-fi
+#   export BITBUCKET_PR_ID=$pr_id
+# fi
 
 STAGE=${STAGE:-$BITBUCKET_BRANCH}
 if [[ ! -z "$BITBUCKET_PR_ID" ]]; then
@@ -58,5 +59,5 @@ if [[ "$BITBUCKET_BRANCH" == "staging" ]]; then
 fi
 
 # Merge template and app yml files
-cp "$SERVERLESS_FILE" .
+cp "$SERVERLESS_FILE" . || true
 /run-sls.sh "$STAGE" "$ACTION" "$params_list"

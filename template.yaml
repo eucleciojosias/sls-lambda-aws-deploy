@@ -5,7 +5,6 @@ custom:
     serverless_file_path: ${param:serverlessFilePath}
 
 provider:
-  runtime: provided
   region: ${env:AWS_REGION}
   tags: ${self:custom.defaultTags}
   deploymentBucket:

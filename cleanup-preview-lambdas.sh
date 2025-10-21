@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2199
+
 set -e
 
 printf "

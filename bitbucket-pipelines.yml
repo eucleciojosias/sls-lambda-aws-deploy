@@ -1,5 +1,5 @@
 image:
-  name: atlassian/pipelines-awscli:latest
+  name: public.ecr.aws/example/acme-image-builder:latest
 
 pipelines:
   custom:
@@ -15,10 +15,31 @@ pipelines:
   branches:
     main:
     - step:
+        name: Configure AWS Credentials
+        oidc: true
+        script:
+          - /aws-oidc-login.sh
+        artifacts:
+          - web-identity-token
+
+    - step:
+        name: Lint
+        image: koalaman/shellcheck-alpine:latest
+        script:
+          - shellcheck --severity=warning ./*.sh
+        after-script:
+          - if [[ BITBUCKET_EXIT_CODE -eq 0 ]]; then exit 0; fi
+          - pipe: atlassian/slack-notify:2.3.1
+            variables:
+              WEBHOOK_URL: '$SITE_DEPLOYMENTS_SLACK_WEBHOOK_URL'
+              MESSAGE: '$BITBUCKET_REPO_SLUG:$BITBUCKET_BRANCH Bitbucket Pipeline (Lint) exit code: $BITBUCKET_EXIT_CODE'
+
+    - step:
         name: Build and Push
         condition:
           changesets:
             includePaths:
+              - "bitbucket-pipelines.yml"
               - ".dockerignore"
               - "Dockerfile"
               - "template.yml"
@@ -30,6 +51,9 @@ pipelines:
         services:
           - docker
         script:
+        - /aws-oidc-login.sh
+        - export DOCKER_BUILDKIT=0
+
         - |
           aws ecr-public get-login-password --region us-east-1 | docker login \
             --username AWS --password-stdin public.ecr.aws
@@ -38,6 +62,7 @@ pipelines:
 
         - IMAGE_NAME=public.ecr.aws/example/$BITBUCKET_REPO_SLUG
         - IMAGE_TAG=main
+
         - |
           docker build --build-arg S3_BUCKET=$S3_BUCKET \
             --build-arg AWS_EXECUTION_ROLE_ARN=$AWS_EXECUTION_ROLE_ARN \

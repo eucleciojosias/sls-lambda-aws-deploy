@@ -55,6 +55,7 @@ pipelines:
         - export DOCKER_BUILDKIT=0
 
         - |
+          export AWS_REGION="us-east-1"
           aws ecr-public get-login-password --region us-east-1 | docker login \
             --username AWS --password-stdin public.ecr.aws
           aws ecr-public describe-repositories --repository-names ${BITBUCKET_REPO_SLUG} ||
@@ -66,7 +67,7 @@ pipelines:
         - |
           docker build --build-arg S3_BUCKET=$S3_BUCKET \
             --build-arg AWS_EXECUTION_ROLE_ARN=$AWS_EXECUTION_ROLE_ARN \
-            --build-arg AWS_REGION=$AWS_REGION \
+            --build-arg AWS_REGION=us-east-2 \
             --build-arg SUBNET_IDS=$SUBNET_IDS \
             --build-arg SECURITY_GROUP_IDS=$SECURITY_GROUP_IDS \
             -t "$IMAGE_NAME:$IMAGE_TAG" .

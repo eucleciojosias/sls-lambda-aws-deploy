@@ -1,37 +1,29 @@
-# Acme Serverless Lambda Deploy
+# Serverless Lambda Deploy
 
-Pipe to deploy AWS Lamda functions using the Serverless framework.
+Docker image that deploys AWS Lambda functions with the [Serverless framework](https://www.serverless.com/).
+It merges your `serverless.yaml` with a base template, prefixes the service name, and runs
+`serverless deploy` (or `remove`) for the branch/PR stage — including ephemeral preview
+lambdas that are cleaned up when their pull request closes.
 
-## YAML Definition
+## Environment variables
 
-Add the following snippet to the script section of your `bitbucket-pipelines.yml` file:
+| Variable                                  | Usage                                          |
+|-------------------------------------------|------------------------------------------------|
+| `SERVERLESS_FILE` (required)              | Path to the project's `serverless.yaml`.       |
+| `ACTION`                                  | `deploy` or `remove`. Default: `deploy`.       |
+| `AWS_REGION`                              | AWS region to deploy to.                       |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | AWS credentials.                           |
+| `BITBUCKET_WORKSPACE`                     | Bitbucket workspace used to query the PR API.  |
+| `DEBUG`                                   | Extra debug output. Default: `false`.          |
 
-```yaml
-- pipe: acmesports/acme-lambda-deploy:main
-  variables:
-    SERVERLESS_FILE: Infrastructure/Aws/serverless.yaml
-    # ACTION: '<string>' # Optional. Default: `deploy`
-    # AWS_ACCOUNT_ID: '<string>' # Optional if already defined in the context.
-    # AWS_ACCESS_KEY_ID: '<string>' # Optional if already defined in the context.
-    # AWS_SECRET_ACCESS_KEY: '<string>' # Optional if already defined in the context.
-    # AWS_REGION: '<string>' # Optional if already defined in the context.
-    # DEBUG: "<boolean>" # Optional. Default: `false`
-```
+## CI
 
-## Variables
+Two manually triggered (`workflow_dispatch`) GitHub Actions workflows:
 
-| Variable                   | Usage                                                                         |
-|----------------------------|-------------------------------------------------------------------------------|
-| SERVERLESS_FILE (*)        | The directory ths serverless.yaml.                                            |
-| ACTION (**)                | Serverless must `deploy` or `remove`. Default: `deploy`.                      |
-| AWS_ACCOUNT_ID (**)        | AWS account id. Default: `AWS_ACCOUNT_ID`.                                    |
-| AWS_ACCESS_KEY_ID (**)     | AWS access key id. Default: `SLS_AWS_ACCESS_KEY`.                             |
-| AWS_SECRET_ACCESS_KEY (**) | AWS secret key. Default: `SLS_AWS_SECRET_KEY`.                                |
-| AWS_REGION (**)            | AWS region. Default: `us-east-2`.                                             |
-| DEBUG                      | Turn on extra debug information. Default: `false`.                            |
-
-> _(*) = required variable. This variable needs to be specified always when using the pipe._
-
-> _(**) = required variable. If this variable is configured as a repository, account or environment variable, it doesn't need to be declared in the pipe as it will be taken from the context. It can still be overridden when using the pipe._
-
----
+- `build-and-push.yml` — lints the scripts, builds the image, and pushes it to ECR Public
+  (authenticated via OIDC). Needs variables `AWS_REGION`, `ECR_REGISTRY_ALIAS`, `S3_BUCKET`
+  and secrets `AWS_ROLE_ARN` (role trusting GitHub's OIDC provider), `AWS_EXECUTION_ROLE_ARN`,
+  `SUBNET_IDS`, `SECURITY_GROUP_IDS`, `SITE_DEPLOYMENTS_SLACK_WEBHOOK_URL`.
+- `preview-lambda-cleanup.yml` — removes preview lambdas whose pull request is no longer open.
+  Needs variables `AWS_REGION`, `S3_BUCKET`, `BITBUCKET_WORKSPACE` and secrets
+  `BITBUCKET_CLIENT_ID`, `BITBUCKET_SECRET`, `SLS_AWS_ACCESS_KEY_ID`, `SLS_AWS_SECRET_ACCESS_KEY`.

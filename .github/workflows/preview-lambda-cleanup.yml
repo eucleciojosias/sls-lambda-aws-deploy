@@ -1,0 +1,27 @@
+name: Preview Lambda Cleanup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      BITBUCKET_WORKSPACE: ${{ vars.BITBUCKET_WORKSPACE }}
+      BITBUCKET_CLIENT_ID: ${{ secrets.BITBUCKET_CLIENT_ID }}
+      BITBUCKET_SECRET: ${{ secrets.BITBUCKET_SECRET }}
+      SLS_AWS_ACCESS_KEY_ID: ${{ secrets.SLS_AWS_ACCESS_KEY_ID }}
+      SLS_AWS_SECRET_ACCESS_KEY: ${{ secrets.SLS_AWS_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Serverless Framework
+        run: npm install -g serverless
+
+      - name: Cleanup preview lambdas
+        run: ./cleanup-preview-lambdas.sh

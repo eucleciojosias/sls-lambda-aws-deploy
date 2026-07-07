@@ -21,7 +21,7 @@ lambdas that are cleaned up when their pull request closes.
 Three GitHub Actions workflows:
 
 - `lint.yml` (on push to `main`) — shellchecks the scripts. Needs secret
-  `SITE_DEPLOYMENTS_SLACK_WEBHOOK_URL` for failure notifications.
+  `SLACK_WEBHOOK_URL` for failure notifications.
 - `build-and-push.yml` (manual, `workflow_dispatch`) — builds the image and pushes it to
   ECR Public (authenticated via OIDC). Needs variables `AWS_REGION`, `ECR_REGISTRY_ALIAS`,
   `S3_BUCKET` and secrets `AWS_ROLE_ARN` (role trusting GitHub's OIDC provider),

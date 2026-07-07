@@ -20,7 +20,7 @@ jobs:
       - name: Notify Slack
         if: failure()
         env:
-          WEBHOOK_URL: ${{ secrets.SITE_DEPLOYMENTS_SLACK_WEBHOOK_URL }}
+          WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           MESSAGE: '${{ github.repository }}:${{ github.ref_name }} GitHub Actions (Lint) failed'
         run: |
           curl -s -X POST -H 'Content-type: application/json' \

@@ -18,12 +18,14 @@ lambdas that are cleaned up when their pull request closes.
 
 ## CI
 
-Two manually triggered (`workflow_dispatch`) GitHub Actions workflows:
+Three GitHub Actions workflows:
 
-- `build-and-push.yml` — lints the scripts, builds the image, and pushes it to ECR Public
-  (authenticated via OIDC). Needs variables `AWS_REGION`, `ECR_REGISTRY_ALIAS`, `S3_BUCKET`
-  and secrets `AWS_ROLE_ARN` (role trusting GitHub's OIDC provider), `AWS_EXECUTION_ROLE_ARN`,
-  `SUBNET_IDS`, `SECURITY_GROUP_IDS`, `SITE_DEPLOYMENTS_SLACK_WEBHOOK_URL`.
-- `preview-lambda-cleanup.yml` — removes preview lambdas whose pull request is no longer open.
+- `lint.yml` (on push to `main`) — shellchecks the scripts. Needs secret
+  `SITE_DEPLOYMENTS_SLACK_WEBHOOK_URL` for failure notifications.
+- `build-and-push.yml` (manual, `workflow_dispatch`) — builds the image and pushes it to
+  ECR Public (authenticated via OIDC). Needs variables `AWS_REGION`, `ECR_REGISTRY_ALIAS`,
+  `S3_BUCKET` and secrets `AWS_ROLE_ARN` (role trusting GitHub's OIDC provider),
+  `AWS_EXECUTION_ROLE_ARN`, `SUBNET_IDS`, `SECURITY_GROUP_IDS`.
+- `preview-lambda-cleanup.yml` (manual, `workflow_dispatch`) — removes preview lambdas whose pull request is no longer open.
   Needs variables `AWS_REGION`, `S3_BUCKET`, `BITBUCKET_WORKSPACE` and secrets
   `BITBUCKET_CLIENT_ID`, `BITBUCKET_SECRET`, `SLS_AWS_ACCESS_KEY_ID`, `SLS_AWS_SECRET_ACCESS_KEY`.

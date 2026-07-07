@@ -2,7 +2,7 @@
 
 # Bitbucket API
 host=https://api.bitbucket.org/2.0
-workspace=acmesports
+workspace=${BITBUCKET_WORKSPACE:?"BITBUCKET_WORKSPACE environment variable missing."}
 
 access_token=${1:?"The first param \`access_token\` is missing"}
 repo_slug=${2:?"The first param \`repo_slug\` is missing"}

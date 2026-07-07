@@ -14,10 +14,11 @@ printf "
 
 export AWS_ACCESS_KEY_ID=$SLS_AWS_ACCESS_KEY_ID
 export AWS_SECRET_ACCESS_KEY=$SLS_AWS_SECRET_ACCESS_KEY
+AWS_REGION=${AWS_REGION:?"AWS_REGION environment variable missing."}
 
 # Bitbucket API
 host=https://api.bitbucket.org/2.0
-workspace=acmesports
+workspace=${BITBUCKET_WORKSPACE:?"BITBUCKET_WORKSPACE environment variable missing."}
 access_token=$(./get-bitbucket-token.sh)
 non_preview_branches=("main" "master" "develop" "staging" "production")
 
